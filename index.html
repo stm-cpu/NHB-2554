@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Neighborhood Hub | Inventory</title>
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>The Neighborhood Hub</h1>
+        <p>Centralized Inventory Management</p>
+    </div>
+
+    <div class="grid-nav" id="main-nav">
+        <button class="btn" onclick="showSection('delivery-section')">📦 Stocks / Delivery</button>
+        <button class="btn" onclick="showSection('borrow-section')">🤝 Courier / User</button>
+        <button class="btn" onclick="showSection('inventory-section')">📋 Inventory List</button>
+    </div>
+
+    <div id="home-section" class="section active">
+        <h3>Recent Activity</h3>
+        <div id="recent-logs">No recent transactions.</div>
+        <div class="audit-footer">
+            <button class="btn" style="width: 100%; justify-content: center;" onclick="showSection('audit-section')">🔎 Open Audit Logs</button>
+        </div>
+    </div>
+
+    <div id="delivery-section" class="section">
+        <button class="btn" onclick="showSection('home-section')">← Back</button>
+        <h2 style="margin: 20px 0;">Input Item to Inventory</h2>
+        <form id="delivery-form">
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group"><label>Courier/Receiver</label><input type="text" id="del-courier" required></div>
+                    <div class="form-group"><label>Item Name</label><input type="text" id="del-item" required></div>
+                    <div class="form-group"><label>Serial Number</label><input type="text" id="del-serial" required></div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group"><label>Quantity</label><input type="number" id="del-qty" required></div>
+                    <div class="form-group"><label>Type</label><input type="text" id="del-type" placeholder="e.g. Electronics" required></div>
+                    <div class="form-group"><label>Status</label>
+                        <select id="del-status">
+                            <option value="good">Good</option>
+                            <option value="broken">Broken</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn" onclick="processTransaction('delivery')" style="background: var(--accent); color: white; width: 100%; justify-content: center;">Confirm & Print Receipt</button>
+        </form>
+    </div>
+
+    <div id="borrow-section" class="section">
+        <button class="btn" onclick="showSection('home-section')">← Back</button>
+        <h2 style="margin: 20px 0;">Borrow Items</h2>
+        <div class="form-row">
+            <div class="form-col">
+                <form id="borrow-form">
+                    <div class="form-group"><label>Borrower Name</label><input type="text" id="bor-name" required></div>
+                    <div class="form-group"><label>Item Name</label><input type="text" id="bor-item" required></div>
+                    <div class="form-group"><label>Serial</label><input type="text" id="bor-serial" required></div>
+                    <div class="form-group"><label>Quantity</label><input type="number" id="bor-qty" required></div>
+                    <button type="button" class="btn" onclick="processTransaction('borrow')" style="background: var(--accent); color: white; width: 100%; justify-content: center;">Confirm Transaction</button>
+                </form>
+            </div>
+            <div class="form-col">
+                <div class="side-box">
+                    <h3>Pending Borrow List</h3>
+                    <div id="pending-list">All items available.</div>
+                    <hr style="margin:10px 0">
+                    <p><strong>Total Qty: </strong> <span id="bor-total-qty">0</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="inventory-section" class="section">
+        <button class="btn" onclick="showSection('home-section')">← Back</button>
+        <h2>Current Stocks</h2>
+        <div class="table-container">
+            <table id="inventory-table">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Serial</th>
+                        <th>Qty</th>
+                        <th>Status</th>
+                        <th>Borrower</th>
+                    </tr>
+                </thead>
+                <tbody id="inventory-body"></tbody>
+            </table>
+        </div>
+        <button class="btn" onclick="window.print()" style="margin-top: 20px;">Print Full Inventory</button>
+    </div>
+
+    <div id="audit-section" class="section">
+        <button class="btn" onclick="showSection('home-section')">← Back</button>
+        <h2>Audit Logs</h2>
+        <div class="form-row" style="margin-bottom: 20px;">
+            <div class="form-col"><input type="date" id="audit-date"></div>
+            <div class="form-col">
+                <select id="audit-filter">
+                    <option value="all">All Logs</option>
+                    <option value="delivery">Deliveries Only</option>
+                    <option value="borrow">Borrows Only</option>
+                </select>
+            </div>
+        </div>
+        <div id="audit-display"></div>
+        <button class="btn" onclick="window.print()">Print Log Report</button>
+    </div>
+
+    <div id="receipt">
+        <h2 id="r-title">TRANSACTION RECEIPT</h2>
+        <hr>
+        <p id="r-details" style="margin: 20px 0; text-align: left;"></p>
+        <hr>
+        <h3>The Neighborhood Hub</h3>
+    </div>
+</div>
+
+<script>
+    let inventory = [];
+    let logs = [];
+
+    function showSection(id) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function processTransaction(type) {
+        const formId = type === 'delivery' ? 'delivery-form' : 'borrow-form';
+        const form = document.getElementById(formId);
+        
+        // Simple validation
+        if (!form.checkValidity()) {
+            alert("Please fill all required fields correctly!");
+            return;
+        }
+
+        const date = new Date().toLocaleString();
+        let details = "";
+        let logEntry = { type: type, date: new Date().toISOString().split('T')[0] };
+
+        if (type === 'delivery') {
+            const item = {
+                courier: document.getElementById('del-courier').value,
+                name: document.getElementById('del-item').value,
+                serial: document.getElementById('del-serial').value,
+                qty: document.getElementById('del-qty').value,
+                type: document.getElementById('del-type').value,
+                status: document.getElementById('del-status').value,
+                borrower: "Available"
+            };
+            inventory.push(item);
+            details = `Item: ${item.name}<br>SN: ${item.serial}<br>Qty: ${item.qty}<br>Courier: ${item.courier}`;
+            logEntry.text = `Delivered: ${item.name} by ${item.courier}`;
+        } else {
+            const bName = document.getElementById('bor-name').value;
+            const bItem = document.getElementById('bor-item').value;
+            const bQty = document.getElementById('bor-qty').value;
+            details = `Borrower: ${bName}<br>Item: ${bItem}<br>Qty: ${bQty}`;
+            logEntry.text = `Borrowed: ${bItem} by ${bName}`;
+            
+            // Update side box & total
+            document.getElementById('pending-list').innerHTML = `Last Borrowed: ${bItem}`;
+            document.getElementById('bor-total-qty').innerText = bQty;
+        }
+
+        logs.push(logEntry);
+        updateUI();
+        showReceipt(details);
+        form.reset();
+    }
+
+    function updateUI() {
+        // Update Inventory Table
+        const body = document.getElementById('inventory-body');
+        body.innerHTML = inventory.map(i => `
+            <tr>
+                <td>${i.name}</td>
+                <td>${i.serial}</td>
+                <td>${i.qty}</td>
+                <td>${i.status}</td>
+                <td>${i.borrower}</td>
+            </tr>
+        `).join('');
+
+        // Update Recent Home Log
+        const recent = logs.slice(-3).reverse();
+        document.getElementById('recent-logs').innerHTML = recent.map(l => `<p>• ${l.text} (${l.date})</p>`).join('');
+
+        // Update Audit
+        document.getElementById('audit-display').innerHTML = logs.map(l => `<p>[${l.date}] ${l.text}</p>`).join('');
+    }
+
+    function showReceipt(content) {
+        const r = document.getElementById('receipt');
+        document.getElementById('r-details').innerHTML = content;
+        r.style.display = 'block';
+        window.print();
+        setTimeout(() => r.style.display = 'none', 1000);
+    }
+</script>
+
+</body>
+</html>

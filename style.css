@@ -1,0 +1,221 @@
+/* Color Variables & Theme */
+:root {
+    --primary: #2d3436;
+    --accent: #00b894;
+    --bg: #dfe6e9;
+    --white: #ffffff;
+    --danger: #ff7675;
+    --shadow: 0 4px 6px rgba(0,0,0,0.05);
+    --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* Reset & Base Styles */
+* { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+}
+
+body { 
+    background-color: var(--bg); 
+    color: var(--primary); 
+    padding: 20px; 
+    line-height: 1.6;
+}
+
+/* Dashboard Layout */
+.container { 
+    max-width: 1000px; 
+    margin: 0 auto; 
+}
+
+.header { 
+    text-align: center; 
+    margin-bottom: 30px; 
+    padding: 30px;
+    background: var(--white);
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+}
+
+.header h1 {
+    font-size: 1.8rem;
+    letter-spacing: 1px;
+    color: var(--primary);
+}
+
+/* Interactive Navigation */
+.grid-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: center;
+}
+
+.btn {
+    padding: 15px 25px;
+    border: none;
+    border-radius: 10px;
+    background: var(--white);
+    cursor: pointer;
+    font-weight: 600;
+    transition: var(--transition);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+}
+
+.btn:hover { 
+    transform: translateY(-3px); 
+    box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+    background: var(--accent);
+    color: white;
+}
+
+.btn:active { 
+    transform: scale(0.95); 
+}
+
+/* Section Controls */
+.section { 
+    display: none; 
+    background: var(--white); 
+    padding: 30px; 
+    border-radius: 15px; 
+    margin-top: 20px;
+    box-shadow: var(--shadow);
+    animation: fadeIn 0.4s ease;
+}
+
+.active { 
+    display: block; 
+}
+
+/* Modern Form Elements */
+.form-group { 
+    margin-bottom: 18px; 
+}
+
+label { 
+    display: block; 
+    margin-bottom: 8px; 
+    font-size: 0.85rem; 
+    font-weight: 700;
+    color: #636e72;
+}
+
+input, select { 
+    width: 100%; 
+    padding: 12px 15px; 
+    border: 2px solid #f1f2f6; 
+    border-radius: 8px; 
+    outline: none;
+    transition: border-color 0.2s;
+    background: #fdfdfd;
+}
+
+input:focus, select:focus {
+    border-color: var(--accent);
+}
+
+/* Flexbox Grid for Forms */
+.form-row {
+    display: flex;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.form-col { 
+    flex: 1; 
+    min-width: 280px; 
+}
+
+/* Sidebar / Info Box */
+.side-box {
+    background: #f9f9f9;
+    border-left: 5px solid var(--accent);
+    padding: 20px;
+    border-radius: 0 10px 10px 0;
+}
+
+/* Data Tables */
+.table-container { 
+    width: 100%;
+    overflow-x: auto; 
+    margin-top: 20px;
+}
+
+table { 
+    width: 100%; 
+    border-collapse: collapse; 
+}
+
+th { 
+    background: #f8f9fa;
+    padding: 15px;
+    text-align: left;
+    font-size: 0.9rem;
+    border-bottom: 2px solid #eee;
+}
+
+td { 
+    padding: 15px; 
+    border-bottom: 1px solid #f1f1f1;
+    font-size: 0.95rem;
+}
+
+tr:hover {
+    background-color: #fcfcfc;
+}
+
+/* Audit Log Styling */
+#audit-display p {
+    padding: 10px;
+    border-bottom: 1px dashed #dfe6e9;
+    font-size: 0.9rem;
+}
+
+/* Receipt Design */
+#receipt {
+    display: none;
+    padding: 40px;
+    border: 2px dashed #b2bec3;
+    background: white;
+    max-width: 450px;
+    margin: 20px auto;
+    text-align: center;
+}
+
+/* Mobile & Tablet Adjustments */
+@media (max-width: 600px) {
+    body { padding: 10px; }
+    .grid-nav .btn { width: 100%; justify-content: center; }
+    .header { padding: 20px; }
+    .form-col { min-width: 100%; }
+}
+
+/* Print Logic */
+@media print {
+    body * { visibility: hidden; }
+    #receipt, #receipt *, #inventory-table, #inventory-table *, #audit-section, #audit-section * { 
+        visibility: visible; 
+    }
+    #receipt { 
+        position: absolute; 
+        left: 0; 
+        top: 0; 
+        width: 100%; 
+        border: none; 
+    }
+    .btn, .grid-nav, .header { display: none !important; }
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
